@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GERAK TUBUH AR - Belajar Gerak Tubuh dengan AR</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ========================================
+           CUSTOM STYLES FOR MONOPOLY AR GAME
+           ======================================== */
+        
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Category Colors */
+        :root {
+            --hijau-literasi: #22c55e;
+            --merah-otot: #ef4444;
+            --kuning-rangka: #eab308;
+            --biru-kesempatan: #3b82f6;
+            --oranye-tantangan: #f97316;
+            --special: #8b5cf6;
+            --biru-titik: #f63bd7;
+            --oranye-koma: #16f1f9;
+        }
+
+        /* Gradient Background */
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        /* Board View Styles */
+        .board-container {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            grid-template-rows: repeat(7, 1fr);
+            gap: 4px;
+            max-width: 700px;
+            margin: 0 auto;
+            aspect-ratio: 1;
+        }
+
+        /* Board tile positioning - Monopoly style border layout */
+        .board-tile {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.6rem;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .board-tile:hover {
+            transform: scale(1.05);
+            z-index: 10;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .board-tile .icon {
+            font-size: 1.2rem;
+            margin-bottom: 2px;
+        }
+
+        /* Center area */
+        .board-center {
+            grid-column: 2 / 7;
+            grid-row: 2 / 7;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.95);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.1);
+        }
+
+        /* Category badge colors */
+        .cat-literasi { background: linear-gradient(135deg, #22c55e, #16a34a); color: white; }
+        .cat-otot { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+        .cat-rangka { background: linear-gradient(135deg, #eab308, #ca8a04); color: white; }
+        .cat-kesempatan { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; }
+        .cat-tantangan { background: linear-gradient(135deg, #f97316, #ea580c); color: white; }
+        .cat-special { background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white; }
+        .cat-titik { background: linear-gradient(135deg, #f63bd7, #d6336c); color: white; }
+        .cat-koma { background: linear-gradient(135deg, #16f1f9, #0ea5e9); color: white; }
+
+        /* Grid View Tile */
+        .grid-tile {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .grid-tile::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+        }
+
+        .grid-tile.cat-literasi::before { background: var(--hijau-literasi); }
+        .grid-tile.cat-otot::before { background: var(--merah-otot); }
+        .grid-tile.cat-rangka::before { background: var(--kuning-rangka); }
+        .grid-tile.cat-kesempatan::before { background: var(--biru-kesempatan); }
+        .grid-tile.cat-tantangan::before { background: var(--oranye-tantangan); }
+        .grid-tile.cat-special::before { background: var(--special); }
+        .grid-tile.cat-titik::before { background: var(--biru-titik); }
+        .grid-tile.cat-koma::before { background: var(--oranye-koma); }
+
+        .grid-tile:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+        }
+
+        .grid-tile:active {
+            transform: scale(0.98);
+        }
+
+        .grid-tile .tile-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .grid-tile.cat-literasi .tile-icon { background: rgba(34, 197, 94, 0.15); color: var(--hijau-literasi); }
+        .grid-tile.cat-otot .tile-icon { background: rgba(239, 68, 68, 0.15); color: var(--merah-otot); }
+        .grid-tile.cat-rangka .tile-icon { background: rgba(234, 179, 8, 0.15); color: var(--kuning-rangka); }
+        .grid-tile.cat-kesempatan .tile-icon { background: rgba(59, 130, 246, 0.15); color: var(--biru-kesempatan); }
+        .grid-tile.cat-tantangan .tile-icon { background: rgba(249, 115, 22, 0.15); color: var(--oranye-tantangan); }
+        .grid-tile.cat-special .tile-icon { background: rgba(139, 92, 246, 0.15); color: var(--special); }
+        .grid-tile.cat-titik .tile-icon { background: rgba(246, 59, 215, 0.15); color: var(--biru-titik); }
+        .grid-tile.cat-koma .tile-icon { background: rgba(22, 241, 249, 0.15); color: var(--oranye-koma); }
+
+        /* Modal Styles */
+        .modal-backdrop {
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+        }
+
+        /* Toggle Button Active State */
+        .toggle-btn.active {
+            background: white;
+            color: #6366f1;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        /* Pulse animation for AR button */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 1; }
+            50% { transform: scale(1); opacity: 0.7; }
+            100% { transform: scale(0.95); opacity: 1; }
+        }
+
+        .ar-btn-pulse {
+            animation: pulse-ring 2s ease-in-out infinite;
+        }
+
+        /* Legend badge */
+        .legend-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        /* Responsive board tiles */
+        @media (max-width: 640px) {
+            .board-tile {
+                font-size: 0.5rem;
+                padding: 2px;
+            }
+            .board-tile .icon {
+                font-size: 0.9rem;
+            }
+            .board-container {
+                gap: 2px;
+            }
+        }
+    </style>
+</head>
+<body class="pb-8">
+    <!-- ========================================
+         HEADER SECTION
+         ======================================== -->
+    <header class="bg-white/95 backdrop-blur-sm shadow-lg sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-4">
+            <div class="text-center">
+                <h1 class="text-2xl md:text-3xl font-extrabold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                    <i class="fas fa-running mr-2"></i>GERAK TUBUH AR
+                </h1>
+                <p class="text-gray-600 text-sm md:text-base mt-1">
+                    Pilih Petak, Buka Kamera, dan Lihat Augmented Reality!
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================
+         TOGGLE VIEW SECTION
+         ======================================== -->
+    <section class="max-w-4xl mx-auto px-4 mt-6">
+        <div class="flex justify-center mb-4">
+            <div class="bg-white/30 backdrop-blur-sm rounded-full p-1 flex gap-1">
+                <button id="btnBoardView" class="toggle-btn active px-4 py-2 rounded-full text-sm font-semibold transition-all" onclick="setView('board')">
+                    <i class="fas fa-chess-board mr-1"></i> Papan
+                </button>
+                <button id="btnGridView" class="toggle-btn px-4 py-2 rounded-full text-sm font-semibold text-white transition-all" onclick="setView('grid')">
+                    <i class="fas fa-th-large mr-1"></i> Grid
+                </button>
+            </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap justify-center gap-2 mb-6">
+            <span class="legend-badge" style="background: var(--special)">Rangka</span>
+            <span class="legend-badge" style="background: var(--oranye-tantangan)">Persendian</span>
+            <span class="legend-badge" style="background: var(--biru-kesempatan)">Neuron</span>
+            <span class="legend-badge" style="background: var(--kuning-rangka)">Sistem Saraf Pusat</span>
+            <span class="legend-badge" style="background: var(--merah-otot)">Otot</span>
+            <span class="legend-badge" style="background: var(--hijau-literasi)">Gerak</span>
+            <span class="legend-badge" style="background: var(--biru-titik)">Gangguan dan Penyakit</span>
+            <span class="legend-badge" style="background: var(--oranye-koma)">Menjaga Kesehatan Rangka</span>
+        </div>
+    </section>
+
+    <!-- ========================================
+         BOARD VIEW (Monopoly Style)
+         ======================================== -->
+    <section id="boardView" class="max-w-4xl mx-auto px-4">
+        <div class="board-container bg-white/90 backdrop-blur-sm rounded-2xl p-3 shadow-2xl">
+            <!-- Board tiles will be inserted by JavaScript -->
+        </div>
+    </section>
+
+    <!-- ========================================
+         GRID VIEW (Large Buttons)
+         ======================================== -->
+    <section id="gridView" class="max-w-4xl mx-auto px-4 hidden">
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" id="gridContainer">
+            <!-- Grid tiles will be inserted by JavaScript -->
+        </div>
+    </section>
+
+    <!-- ========================================
+         AR CONFIRMATION MODAL
+         ======================================== -->
+    <div id="arModal" class="fixed inset-0 modal-backdrop z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden transform transition-all">
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-4 text-white text-center">
+                <div id="modalIcon" class="text-4xl mb-2">📱</div>
+                <h3 class="text-xl font-bold">Buka Kamera untuk AR?</h3>
+            </div>
+            
+            <!-- Modal Body -->
+            <div class="p-6">
+                <div class="text-center mb-4">
+                    <p class="text-gray-600 mb-2">Anda akan membuka AR untuk:</p>
+                    <p id="modalTileName" class="text-xl font-bold text-gray-800">Nama Petak</p>
+                    <span id="modalCategory" class="inline-block mt-2 px-3 py-1 rounded-full text-sm font-semibold text-white">Kategori</span>
+                </div>
+                
+                <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4">
+                    <p class="text-amber-800 text-sm">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Pastikan Anda berada di tempat dengan pencahayaan cukup dan izinkan akses kamera.
+                    </p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex gap-3">
+                    <button onclick="closeModal()" class="flex-1 px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl transition-all">
+                        <i class="fas fa-times mr-1"></i> BATAL
+                    </button>
+                    <button onclick="openAR()" class="flex-1 px-4 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold rounded-xl transition-all ar-btn-pulse">
+                        <i class="fas fa-camera mr-1"></i> BUKA AR
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================
+         FOOTER
+         ======================================== -->
+    <footer class="max-w-4xl mx-auto px-4 mt-8 text-center text-white/80 text-sm">
+        <p>© 2026 GERAK TUBUH AR - Pembelajaran Interaktif</p>
+        <p class="mt-1">Tap petak untuk memulai AR</p>
+    </footer>
+
+    <!-- ========================================
+         JAVASCRIPT
+         ======================================== -->
+    <script>
+        // ============================================
+        // TILE DATA CONFIGURATION
+        // ============================================
+        // To change AR URLs, modify the 'url' property for each tile
+        // Format: https://mywebar.com/ar/petak-XX
+        
+        const tilesData = [
+            // ---- PETAK 1-6: TOP ROW (left to right) ----
+            { id: 1,  name: "Tengkorak",           icon: "💀", category: "special",     url: "https://mywebar.com/p/Project_0_9gyjzgv72r" },
+            { id: 2,  name: "Tulang Belakang",     icon: "🦴", category: "special",        url: "https://mywebar.com/p/Project_1_muwroh7j43" },
+            { id: 3,  name: "Tulang Rusuk dan Tulang Dada",      icon: "🫁", category: "special",    url: "https://mywebar.com/p/Project_2_5oksojt0ls" },
+            { id: 4,  name: "Gelang Bahu",   icon: "💼", category: "special",      url: "https://mywebar.com/p/Project_0_70ykvkrhtk" },
+            { id: 5,  name: "Tulang Panggul",    icon: "🦵", category: "special",  url: "https://mywebar.com/p/Project_1_nk7i8ksmip" },
+            { id: 6,  name: "Anggota Gerak Atas",       icon: "💪", category: "special",        url: "https://mywebar.com/p/Project_1_9dbyzlay1q" },
+            
+            // ---- PETAK 7: TOP RIGHT CORNER ----
+            { id: 7,  name: "Anggota Gerak Bawah",     icon: "🦿", category: "special",   url: "https://mywebar.com/p/Project_0_uml3qlngl3" },
+            
+            // ---- PETAK 8-12: RIGHT COLUMN (top to bottom) ----
+            { id: 8,  name: "Sendi Gerak",     icon: "🔗", category: "tantangan",      url: "https://mywebar.com/p/Project_2_6y0yflpgjq" },
+            { id: 9,  name: "Otot Polos",      icon: "〰️", category: "kesempatan",    url: "https://mywebar.com/p/Project_2_ywt0lltfcd" },
+            { id: 10, name: "Otot Lurik",      icon: "📏", category: "kesempatan",        url: "https://mywebar.com/p/Project_0_jgsa1luokq" },
+            { id: 11, name: "Otot Jantung",    icon: "❤️", category: "kesempatan",  url: "https://mywebar.com/p/Project_4_o64nzm497i" },
+            
+            // ---- PETAK 12: BOTTOM RIGHT CORNER ----
+            { id: 12, name: "Sistem Saraf Pusat",       icon: "🧠", category: "rangka",     url: "https://mywebar.com/p/Project_0_snqphmiduc" },
+            
+            // ---- PETAK 13-17: BOTTOM ROW (right to left) ----
+            { id: 13, name: "Sistem Saraf Tepi",     icon: "🔌", category: "rangka",      url: "https://mywebar.com/p/Project_0_7dfq4mz7gu" },
+            { id: 14, name: "Neuron Sensorik",     icon: "👁️", category: "otot",   url: "https://mywebar.com/p/Project_0_fhuscmjwkq" },
+            { id: 15, name: "Neuron Motorik",   icon: "🚀", category: "otot",        url: "https://mywebar.com/p/Project_0_1pxojmntxr" },
+            { id: 16, name: "Neurom Konektor",      icon: "🔀", category: "otot",    url: "https://mywebar.com/p/Project_1_7t6w1mzt0v" },
+            { id: 17, name: "Gerak Sadar",      icon: "🧠", category: "literasi",      url: "https://mywebar.com/p/Project_1_kx4hbbpo2x" },
+            
+            // ---- PETAK 18: BOTTOM LEFT CORNER ----
+            { id: 18, name: "Gerak Refleks",     icon: "⚡", category: "literasi",   url: "https://mywebar.com/p/Project_2_otlnjjss47" },
+            
+            // ---- PETAK 19-22: LEFT COLUMN (bottom to top) ----
+            { id: 19, name: "Rakitis",    icon: "🦴", category: "titik",  url: "https://mywebar.com/p/Project_0_qjc9yno5sb" },
+            { id: 20, name: "Lordosis Kifosis Scoliosis",    icon: "〰️", category: "titik",        url: "https://mywebar.com/p/Project_0_g4q2wnw561" },
+            { id: 21, name: "Makanan Kaya Kalsium dan Vit D", icon: "🥛", category: "koma",      url: "https://mywebar.com/p/Project_1_ln8wunmdlg" },
+            { id: 22, name: "Olahraga Teratur",      icon: "🏃", category: "koma",      url: "https://mywebar.com/p/Project_0_cq0xkn8i7f" }
+        ];
+
+        // Category styling map
+        const categoryStyles = {
+            literasi:   { class: 'cat-literasi',   label: 'Gerak',   color: '#22c55e' },
+            otot:       { class: 'cat-otot',       label: 'Otot',       color: '#ef4444' },
+            rangka:     { class: 'cat-rangka',     label: 'Sistem Saraf Pusat',     color: '#eab308' },
+            kesempatan: { class: 'cat-kesempatan', label: 'Neuron', color: '#3b82f6' },
+            tantangan:  { class: 'cat-tantangan',  label: 'Persendian',  color: '#f97316' },
+            titik:      { class: 'cat-titik', label: 'Gangguan dan Penyakit', color: '#f63bd7' },
+            koma:       { class: 'cat-koma',  label: 'Menjaga Kesehatan Rangka',  color: '#16f1f9' },
+            special:    { class: 'cat-special',    label: 'Rangka',    color: '#8b5cf6' }
+        };
+
+        // Current selected tile for modal
+        let selectedTile = null;
+
+        // ============================================
+        // BOARD VIEW RENDERING
+        // ============================================
+        function renderBoardView() {
+            const container = document.querySelector('.board-container');
+            container.innerHTML = '';
+
+            // Board position mapping (Monopoly-style perimeter)
+            // Position format: [gridColumn, gridRow]
+            const boardPositions = {
+                // Top row (left to right)
+                1:  [1, 1], 2:  [2, 1], 3:  [3, 1], 4:  [4, 1], 5:  [5, 1], 6:  [6, 1], 7:  [7, 1],
+                // Right column (top to bottom, excluding corners)
+                8:  [7, 2], 9:  [7, 3], 10: [7, 4], 11: [7, 5], 12: [7, 6],
+                // Bottom row (right to left)
+                13: [7, 7], 14: [6, 7], 15: [5, 7], 16: [4, 7], 17: [3, 7], 18: [2, 7],
+                // Left column (bottom to top)
+                19: [1, 7], 20: [1, 6], 21: [1, 5], 22: [1, 4]
+            };
+
+            // Create tiles
+            tilesData.forEach(tile => {
+                const pos = boardPositions[tile.id];
+                if (pos) {
+                    const div = document.createElement('div');
+                    div.className = `board-tile ${categoryStyles[tile.category].class}`;
+                    div.style.gridColumn = pos[0];
+                    div.style.gridRow = pos[1];
+                    div.innerHTML = `
+                        <span class="icon">${tile.icon}</span>
+                        <span class="font-semibold leading-tight">${tile.name}</span>
+                    `;
+                    div.onclick = () => showModal(tile);
+                    container.appendChild(div);
+                }
+            });
+
+            // Add center area
+            const center = document.createElement('div');
+            center.className = 'board-center';
+            center.innerHTML = `
+                <img src="https://api.dicebear.com/7.x/shapes/svg?seed=bodymovement&backgroundColor=6366f1" 
+                     alt="Logo" class="w-20 h-20 mb-3 rounded-xl">
+                <h2 class="text-xl font-bold text-gray-800">GERAK TUBUH</h2>
+                <p class="text-sm text-gray-500">Tap petak untuk AR</p>
+                <div class="flex gap-2 mt-3">
+                    <span class="text-2xl">🏃</span>
+                    <span class="text-2xl">💪</span>
+                    <span class="text-2xl">🦴</span>
+                </div>
+            `;
+            container.appendChild(center);
+        }
+
+        // ============================================
+        // GRID VIEW RENDERING
+        // ============================================
+        function renderGridView() {
+            const container = document.getElementById('gridContainer');
+            container.innerHTML = '';
+
+            tilesData.forEach(tile => {
+                const div = document.createElement('div');
+                div.className = `grid-tile ${categoryStyles[tile.category].class}`;
+                div.innerHTML = `
+                    <div class="tile-icon">
+                        <span class="text-2xl">${tile.icon}</span>
+                    </div>
+                    <span class="font-bold text-gray-800 text-center">${tile.name}</span>
+                    <span class="text-xs px-2 py-1 rounded-full text-white font-medium" 
+                          style="background: ${categoryStyles[tile.category].color}">
+                        Petak ${tile.id}
+                    </span>
+                `;
+                div.onclick = () => showModal(tile);
+                container.appendChild(div);
+            });
+        }
+
+        // ============================================
+        // VIEW TOGGLE FUNCTION
+        // ============================================
+        function setView(view) {
+            const boardView = document.getElementById('boardView');
+            const gridView = document.getElementById('gridView');
+            const btnBoard = document.getElementById('btnBoardView');
+            const btnGrid = document.getElementById('btnGridView');
+
+            if (view === 'board') {
+                boardView.classList.remove('hidden');
+                gridView.classList.add('hidden');
+                btnBoard.classList.add('active');
+                btnGrid.classList.remove('active');
+            } else {
+                boardView.classList.add('hidden');
+                gridView.classList.remove('hidden');
+                btnBoard.classList.remove('active');
+                btnGrid.classList.add('active');
+            }
+        }
+
+        // ============================================
+        // MODAL FUNCTIONS
+        // ============================================
+        function showModal(tile) {
+            selectedTile = tile;
+            const modal = document.getElementById('arModal');
+            const modalIcon = document.getElementById('modalIcon');
+            const modalName = document.getElementById('modalTileName');
+            const modalCategory = document.getElementById('modalCategory');
+
+            modalIcon.textContent = tile.icon;
+            modalName.textContent = tile.name;
+            modalCategory.textContent = categoryStyles[tile.category].label;
+            modalCategory.style.background = categoryStyles[tile.category].color;
+
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('arModal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = '';
+            selectedTile = null;
+        }
+
+        // ============================================
+        // OPEN AR EXPERIENCE
+        // ============================================
+        // This function redirects to the WebAR URL
+        // The URL opens the camera automatically via mywebar.com
+        function openAR() {
+            if (selectedTile && selectedTile.url) {
+                // Open AR in new tab (recommended for mobile)
+                window.open(selectedTile.url, '_blank');
+                
+                // Alternative: Open in same window
+                // window.location.href = selectedTile.url;
+                
+                closeModal();
+            }
+        }
+
+        // Close modal on backdrop click
+        document.getElementById('arModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // ============================================
+        // INITIALIZE ON PAGE LOAD
+        // ============================================
+        document.addEventListener('DOMContentLoaded', function() {
+            renderBoardView();
+            renderGridView();
+        });
+    </script>
+</body>
+</html>
